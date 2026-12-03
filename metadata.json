@@ -1,0 +1,6 @@
+{
+  "name": "Mizan",
+  "description": "A contemplative training studio for perceiving grounded possibilities, latent openings, and steady value inside ambiguous situations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
