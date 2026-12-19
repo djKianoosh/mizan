@@ -111,6 +111,9 @@ components/
   TriadDiagram.tsx               # SVG triangular radar instrument
   RangeMatrix.tsx                # Scale × tier grid component
   EditorialPlate.tsx             # Framed editorial photography plates
+docs/
+  mentor-engine-plan.md          # Local-first inference strategy & milestones
+  roadmap.md                     # Product and platform roadmap
 lib/
   curriculum.ts                  # Opening scenario, scales, tiers, degrees, lineages
   gemini.ts                      # Gemini client, system prompt, schemas, fallback logic
@@ -122,11 +125,8 @@ lib/
 
 ---
 
-## Roadmap
+## Documentation & Roadmap
 
-- **Curated Scenario Anthology:** Hand-edited core studies across all 4 scales × 5 tiers blended with adaptive generation to prevent repetitive tropes and cut API costs.
-- **Bring Your Own Situation:** Apply the same non-toxic, no-handed-answers inquiry to real situations from your day with clear privacy and non-therapy boundaries.
-- **One Shared Daily Study:** A single daily scene for everyone that unlocks anonymized perspectives from other practitioners *only after* you submit your own.
-- **Spaced Revisit:** Resurface earlier studies after 30 days to compare Day 1 and Day 30 perception side by side.
-- **Public API Guardrails:** Rate limiting, turn caps, and streaming responses before opening to wide public traffic.
-- **Optional Cloud Sync:** Plug a remote adapter into `StudioStorageAdapter` for users who want cross-device sync without breaking local-first defaults.
+- [Roadmap](docs/roadmap.md) — What is already shipped, near-term priorities, daily-practice features, and longer-term platform work.
+- [Local-First Mentor Engine Plan](docs/mentor-engine-plan.md) — How Mizan stays free and usable on phones and tablets through curated scenarios, rate-limited free evaluations, offline self-calibration, and pluggable local/BYOK engines.
+- [Design System](DESIGN.md) — Semantic Daylight/Evening color tokens, typography hierarchy, and component guidelines.
