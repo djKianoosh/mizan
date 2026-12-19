@@ -24,10 +24,10 @@ export default function TriadDiagram({
   compact = false,
   caption,
 }: TriadDiagramProps) {
-  const size = compact ? 200 : 256;
+  const size = compact ? 210 : 264;
   const cx = size / 2;
   const cy = compact ? 110 : 138;
-  const maxRadius = compact ? 68 : 88;
+  const maxRadius = compact ? 66 : 86;
 
   const hasData =
     scores.groundedness > 0 || scores.depth > 0 || scores.alignment > 0;
@@ -48,7 +48,7 @@ export default function TriadDiagram({
   );
 
   const dataPoints = axes.map((a) => {
-    const val = hasData ? Math.max(0.2, scores[a.key] / 5) : 0.12;
+    const val = hasData ? Math.max(0.2, scores[a.key] / 5) : 0.14;
     return polarToCartesian(cx, cy, maxRadius * val, a.angle);
   });
 
@@ -58,8 +58,8 @@ export default function TriadDiagram({
     <div className="flex flex-col items-center">
       <svg
         width={size}
-        height={compact ? 174 : 230}
-        viewBox={`0 0 ${size} ${compact ? 174 : 230}`}
+        height={compact ? 174 : 228}
+        viewBox={`0 0 ${size} ${compact ? 174 : 228}`}
         role="img"
         aria-label={
           hasData
@@ -68,19 +68,17 @@ export default function TriadDiagram({
         }
         className="overflow-visible"
       >
-        {/* Reference concentric triangles */}
         {ringPolygons.map((pts, idx) => (
           <polygon
             key={idx}
             points={pts}
-            fill={idx === 2 ? '#F7F8F7' : 'none'}
-            stroke="#D6DBD6"
+            fill={idx === 2 ? 'var(--canvas)' : 'none'}
+            stroke="var(--line)"
             strokeWidth={idx === 2 ? 1 : 0.75}
             strokeDasharray={idx === 1 ? '2 3' : undefined}
           />
         ))}
 
-        {/* Axis rays */}
         {axes.map((axis) => {
           const [x, y] = polarToCartesian(cx, cy, maxRadius, axis.angle);
           return (
@@ -90,42 +88,40 @@ export default function TriadDiagram({
               y1={cy}
               x2={x}
               y2={y}
-              stroke="#D6DBD6"
+              stroke="var(--line)"
               strokeWidth={0.75}
             />
           );
         })}
 
-        {/* Active data polygon */}
         <polygon
           points={dataPolygon}
-          fill={hasData ? 'rgba(27, 77, 62, 0.14)' : 'rgba(82, 90, 87, 0.08)'}
-          stroke={hasData ? '#1B4D3E' : '#8A9490'}
+          fill={hasData ? 'var(--accent)' : 'var(--ink-subtle)'}
+          fillOpacity={hasData ? 0.16 : 0.1}
+          stroke={hasData ? 'var(--accent)' : 'var(--ink-subtle)'}
           strokeWidth={1.5}
           className="transition-all duration-300"
         />
 
-        {/* Vertex dots */}
         {dataPoints.map(([x, y], i) => (
           <circle
             key={axes[i].key}
             cx={x}
             cy={y}
             r={hasData ? 3.25 : 2}
-            fill={hasData ? '#1B4D3E' : '#8A9490'}
+            fill={hasData ? 'var(--accent)' : 'var(--ink-subtle)'}
             className="transition-all duration-300"
           />
         ))}
 
-        {/* Center plumb point */}
-        <circle cx={cx} cy={cy} r={1.5} fill="#8A9490" />
+        <circle cx={cx} cy={cy} r={1.5} fill="var(--ink-subtle)" />
 
-        {/* Axis Labels */}
         <text
           x={cx}
           y={cy - maxRadius - 10}
           textAnchor="middle"
-          className="fill-[#373E3B] text-[11px] font-medium"
+          fill="var(--ink-secondary)"
+          className="text-[11px] font-medium"
         >
           Groundedness
         </text>
@@ -133,7 +129,8 @@ export default function TriadDiagram({
           x={cx - maxRadius * 0.88 - 6}
           y={cy + maxRadius * 0.56 + 12}
           textAnchor="middle"
-          className="fill-[#373E3B] text-[11px] font-medium"
+          fill="var(--ink-secondary)"
+          className="text-[11px] font-medium"
         >
           Depth
         </text>
@@ -141,36 +138,36 @@ export default function TriadDiagram({
           x={cx + maxRadius * 0.88 + 6}
           y={cy + maxRadius * 0.56 + 12}
           textAnchor="middle"
-          className="fill-[#373E3B] text-[11px] font-medium"
+          fill="var(--ink-secondary)"
+          className="text-[11px] font-medium"
         >
           Alignment
         </text>
       </svg>
 
-      {/* Numeric tabular figures */}
-      <dl className="w-full grid grid-cols-3 gap-2 pt-3 border-t border-[#E6EAE6] text-center">
+      <dl className="w-full grid grid-cols-3 gap-2 pt-3 border-t border-line-subtle text-center">
         <div>
-          <dt className="text-[11px] text-[#525A57]">Grounded</dt>
-          <dd className="font-mono tabular-nums text-sm font-medium text-[#171A19] mt-0.5">
+          <dt className="text-[11px] text-ink-muted">Grounded</dt>
+          <dd className="font-mono tabular-nums text-sm font-medium text-ink mt-0.5">
             {hasData ? scores.groundedness.toFixed(1) : '—'}
           </dd>
         </div>
         <div>
-          <dt className="text-[11px] text-[#525A57]">Depth</dt>
-          <dd className="font-mono tabular-nums text-sm font-medium text-[#171A19] mt-0.5">
+          <dt className="text-[11px] text-ink-muted">Depth</dt>
+          <dd className="font-mono tabular-nums text-sm font-medium text-ink mt-0.5">
             {hasData ? scores.depth.toFixed(1) : '—'}
           </dd>
         </div>
         <div>
-          <dt className="text-[11px] text-[#525A57]">Alignment</dt>
-          <dd className="font-mono tabular-nums text-sm font-medium text-[#171A19] mt-0.5">
+          <dt className="text-[11px] text-ink-muted">Alignment</dt>
+          <dd className="font-mono tabular-nums text-sm font-medium text-ink mt-0.5">
             {hasData ? scores.alignment.toFixed(1) : '—'}
           </dd>
         </div>
       </dl>
 
       {caption && (
-        <p className="text-xs text-[#525A57] text-center mt-2.5 leading-relaxed">
+        <p className="text-xs text-ink-muted text-center mt-2.5 leading-relaxed">
           {caption}
         </p>
       )}

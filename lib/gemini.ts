@@ -1,22 +1,15 @@
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 
-export const MENTOR_MODEL = 'gemini-4-hydrogen';
+export const MENTOR_MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
 
 export function getGeminiClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error(
-      'GEMINI_API_KEY is not configured. Add it in Settings > Secrets to enable the mentor engine.'
+      'GEMINI_API_KEY is not configured. Set the GEMINI_API_KEY environment variable to enable the mentor engine.'
     );
   }
-  return new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
-    },
-  });
+  return new GoogleGenAI({ apiKey });
 }
 
 export const MENTOR_SYSTEM_INSTRUCTION = `You are an insightful, composed, and exacting mentor training the user in the capacity to perceive constructive possibilities, latent openings, and grounded value within ambiguous situations. Treat this capacity like a physical muscle: it strengthens through calibrated effort, varied load, and honest engagement—never through forced cheerfulness, denial of reality, or having the answer handed over.
@@ -133,7 +126,8 @@ export const SCENARIO_RESPONSE_SCHEMA = {
   required: ['title', 'setting', 'narrative', 'invitation'],
 };
 
-export const FALLBACK_MENTOR_MODEL = 'gemini-3.1-flash-lite';
+export const FALLBACK_MENTOR_MODEL =
+  process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.1-flash-lite';
 
 export const DEFAULT_THINKING_CONFIG = {
   thinkingLevel: ThinkingLevel.LOW,
@@ -239,14 +233,14 @@ export function extractApiErrorMessage(err: unknown): {
     return {
       status: 403,
       message:
-        'The mentor service could not authenticate. Please verify your Gemini API key in Settings > Secrets.',
+        'The mentor service could not authenticate. Verify your GEMINI_API_KEY environment variable and try again.',
     };
   }
   if (isQuotaExhaustedError(err)) {
     return {
       status: 429,
       message:
-        'Your current free-tier Gemini API quota has been reached. You can wait for the quota to reset or select a billing-enabled API key in Settings > Secrets to increase your limit.',
+        'The mentor API quota has been reached. Wait for the quota to reset or configure a billing-enabled GEMINI_API_KEY environment variable.',
     };
   }
   if (isTransientHighDemandError(err)) {

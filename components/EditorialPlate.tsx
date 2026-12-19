@@ -52,12 +52,12 @@ export default function EditorialPlate({
   return (
     <figure className={`w-full ${className}`}>
       <div
-        className={`relative w-full ${config.aspect} overflow-hidden rounded-md border border-[#DCE0DC] bg-[#EAECEB]`}
+        className={`relative w-full ${config.aspect} overflow-hidden rounded-xl border border-line bg-surface-subtle`}
       >
         {failed ? (
-          <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-6 text-center bg-gradient-to-br from-[#EEF0EE] to-[#DFE4E1]">
-            <Compass className="w-5 h-5 text-[#1B4D3E]" aria-hidden="true" />
-            <p className="font-serif text-sm italic text-[#373E3B]">
+          <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-6 text-center bg-surface-recessed">
+            <Compass className="w-5 h-5 text-accent" aria-hidden="true" />
+            <p className="font-serif text-sm italic text-ink-secondary">
               {caption ?? config.defaultCaption}
             </p>
           </div>
@@ -68,13 +68,12 @@ export default function EditorialPlate({
             fill
             priority={priority}
             sizes="(max-width: 768px) 100vw, 480px"
-            referrerPolicy="no-referrer"
             onError={() => setFailed(true)}
             className="object-cover"
           />
         )}
       </div>
-      <figcaption className="mt-2 font-serif text-xs italic text-[#525A57]">
+      <figcaption className="mt-2 font-serif text-xs italic text-ink-muted">
         {caption ?? config.defaultCaption}
       </figcaption>
     </figure>

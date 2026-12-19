@@ -143,7 +143,7 @@ export const PHILOSOPHY_PILLARS = [
     title: 'Persian Mysticism',
     tradition: 'Rumi, Hafez, Attar',
     summary:
-      'Attending to the subtle hinge inside apparent constriction—seeing how a closed gate can redirect the traveler toward an truer road without romanticizing hardship.',
+      'Attending to the subtle hinge inside apparent constriction—seeing how a closed gate can redirect the traveler toward a truer road without romanticizing hardship.',
   },
   {
     title: 'Taoism & Wu Wei',

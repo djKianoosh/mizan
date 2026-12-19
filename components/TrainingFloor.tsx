@@ -8,6 +8,7 @@ import {
   Compass,
   Loader2,
   RotateCcw,
+  X,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import {
@@ -44,6 +45,8 @@ interface TrainingFloorProps {
   triadScores: TriadScores;
   degreeProgress: DegreeProgress;
   rangeCells: RangeCell[];
+  welcomeDismissed: boolean;
+  onDismissWelcome: () => void;
   composerRef: React.RefObject<HTMLTextAreaElement | null>;
   onSubmitObservation: () => void;
   onRequestDirection: () => void;
@@ -69,6 +72,8 @@ export default function TrainingFloor({
   triadScores,
   degreeProgress,
   rangeCells,
+  welcomeDismissed,
+  onDismissWelcome,
   composerRef,
   onSubmitObservation,
   onRequestDirection,
@@ -96,55 +101,44 @@ export default function TrainingFloor({
       ? triadScores
       : latestEvaluatedMentor?.scores ?? triadScores;
 
-  const focusComposer = () => {
-    composerRef.current?.focus();
-    composerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const showWelcome = studiesCompleted === 0 && !welcomeDismissed;
+
+  const handleComposerKeyDown = (
+    e: React.KeyboardEvent<HTMLTextAreaElement>
+  ) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      e.preventDefault();
+      if (!isEvaluating && !isGeneratingScenario) {
+        onSubmitObservation();
+      }
+    }
   };
 
   return (
-    <div className="max-w-[1280px] mx-auto px-4 sm:px-8 py-6 lg:py-7">
-      {/* Concise Editorial Hero Strip */}
-      <section
-        aria-label="Studio introduction"
-        className="pb-6 mb-6 border-b border-[#DCE0DC] flex flex-col lg:flex-row lg:items-end justify-between gap-5"
-      >
-        <div className="max-w-2xl">
-          <p className="text-xs font-medium text-[#525A57] tracking-wide mb-1.5">
-            Studio for Grounded Perception
-          </p>
-          <h1 className="font-serif text-3xl sm:text-[34px] font-medium tracking-tight text-[#171A19] leading-[1.15] text-balance">
-            Train the eye for what holds steady inside ambiguity.
-          </h1>
-          <p className="mt-2.5 text-sm sm:text-[15px] text-[#4A524F] leading-relaxed max-w-2xl">
-            {studiesCompleted === 0
-              ? MENTOR_WELCOME
-              : 'Examine each scene without hurry. Name what is real, modest, and workable—then test whether it holds under pressure.'}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-4 shrink-0">
-          <button
-            type="button"
-            onClick={canAdvance ? onNextScenario : focusComposer}
-            disabled={isGeneratingScenario}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#1B4D3E] bg-white border border-[#1B4D3E]/35 hover:border-[#1B4D3E] hover:bg-[#1B4D3E]/[0.04] rounded-md transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
-          >
-            <span>
-              {canAdvance
-                ? 'Advance to Next Study'
-                : userTurnsInStudy > 0
-                  ? 'Continue Reflection'
-                  : `Begin Study ${String(scenario.studyNumber).padStart(2, '0')}`}
-            </span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </button>
-        </div>
-      </section>
-
-      {/* Main Two-Zone Layout */}
+    <div className="max-w-[1280px] mx-auto px-4 sm:px-8 py-6 lg:py-8">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-        {/* Left / Primary Reading & Practice Column */}
+        {/* Primary Reading & Practice Column */}
         <div className="lg:col-span-8 space-y-5">
+          {showWelcome && (
+            <aside
+              aria-label="First-session orientation"
+              className="bg-surface-recessed border border-line rounded-xl px-5 py-4 flex items-start justify-between gap-4"
+            >
+              <p className="text-sm leading-relaxed text-ink-secondary max-w-[68ch]">
+                {MENTOR_WELCOME}
+              </p>
+              <button
+                type="button"
+                onClick={onDismissWelcome}
+                aria-label="Dismiss welcome note"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-ink-muted hover:text-ink rounded-full hover:bg-surface-subtle transition-colors shrink-0"
+              >
+                <span className="hidden sm:inline">Dismiss</span>
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </aside>
+          )}
+
           {/* Active Scenario Surface */}
           <motion.article
             key={scenario.id}
@@ -152,59 +146,55 @@ export default function TrainingFloor({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             aria-label={`Study ${scenario.studyNumber}: ${scenario.title}`}
-            className="bg-white border border-[#DCE0DC] rounded-md p-6 sm:p-7"
+            className="bg-surface border border-line rounded-xl p-6 sm:p-8"
           >
             {isGeneratingScenario ? (
               <div className="py-12 flex flex-col items-center justify-center text-center gap-3">
                 <Loader2
-                  className="w-5 h-5 text-[#1B4D3E] animate-spin"
+                  className="w-5 h-5 text-accent animate-spin"
                   aria-hidden="true"
                 />
-                <p className="font-serif text-lg text-[#171A19]">
+                <p className="font-serif text-lg text-ink">
                   Composing the next study
                 </p>
-                <p className="text-sm text-[#525A57]">
+                <p className="text-sm text-ink-muted">
                   Calibrating ambiguity load and shifting to a fresh setting.
                 </p>
               </div>
             ) : (
               <>
-                {/* Clean unboxed metadata row */}
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#525A57]">
-                  <span className="font-mono tabular-nums text-[#171A19] font-medium">
-                    Study {String(scenario.studyNumber).padStart(2, '0')}
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span>{scaleInfo.label}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>
-                    Tier {tierInfo.numeral}: {tierInfo.name}
-                  </span>
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-ink-muted">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                    <span className="font-mono tabular-nums text-ink font-medium">
+                      Study {String(scenario.studyNumber).padStart(2, '0')}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>{scaleInfo.label}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      Tier {tierInfo.numeral}: {tierInfo.name}
+                    </span>
+                  </div>
                   {userTurnsInStudy >= 2 && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span className="text-[#8C6229] font-medium">
-                        Refined Study
-                      </span>
-                    </>
+                    <span className="text-ochre font-medium">Refined Study</span>
                   )}
                 </div>
 
-                <h2 className="mt-3 font-serif text-2xl sm:text-[28px] font-medium text-[#171A19] leading-snug text-balance">
+                <h1 className="mt-4 font-serif text-3xl sm:text-[34px] font-medium text-ink leading-[1.15] tracking-tight text-balance">
                   {scenario.title}
-                </h2>
-                <p className="mt-1 text-xs sm:text-sm italic font-serif text-[#525A57]">
+                </h1>
+                <p className="mt-1.5 text-sm italic font-serif text-ink-muted">
                   {scenario.setting}
                 </p>
 
-                <div className="mt-5 pt-5 border-t border-[#EBEEEC]">
-                  <p className="text-[15.5px] sm:text-base leading-[1.78] text-[#222725] max-w-prose">
+                <div className="mt-6 pt-6 border-t border-line-subtle">
+                  <p className="text-[15.5px] sm:text-base leading-[1.8] text-ink-secondary max-w-[65ch]">
                     {scenario.narrative}
                   </p>
                 </div>
 
-                <div className="mt-6 pt-5 border-t border-[#EBEEEC]">
-                  <p className="text-sm sm:text-[15px] font-medium text-[#171A19] leading-relaxed">
+                <div className="mt-6 pt-5 border-t border-line-subtle">
+                  <p className="text-sm sm:text-[15px] font-medium text-ink leading-relaxed max-w-[65ch]">
                     {scenario.invitation}
                   </p>
                 </div>
@@ -216,7 +206,7 @@ export default function TrainingFloor({
           {dialogue.length > 0 && (
             <section
               aria-label="Study exchange"
-              className="bg-white border border-[#DCE0DC] rounded-md divide-y divide-[#EBEEEC]"
+              className="bg-surface border border-line rounded-xl overflow-hidden divide-y divide-line-subtle"
             >
               {dialogue.map((entry, idx) => {
                 if (entry.role === 'user') {
@@ -228,8 +218,8 @@ export default function TrainingFloor({
 
                   return (
                     <div key={entry.id} className="p-6 sm:px-8">
-                      <div className="flex items-center justify-between gap-4 text-xs text-[#525A57] mb-2">
-                        <span className="font-medium text-[#171A19]">
+                      <div className="flex items-center justify-between gap-4 text-xs text-ink-muted mb-2.5">
+                        <span className="font-medium text-ink">
                           {entry.kind === 'hint_request'
                             ? 'Direction Requested'
                             : isRefinement
@@ -243,7 +233,7 @@ export default function TrainingFloor({
                           })}
                         </span>
                       </div>
-                      <p className="text-[15px] leading-relaxed text-[#222725] max-w-prose">
+                      <p className="text-[15px] leading-[1.72] text-ink-secondary max-w-[65ch]">
                         {entry.text}
                       </p>
                     </div>
@@ -260,11 +250,11 @@ export default function TrainingFloor({
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                    className="p-6 sm:px-8 bg-[#FAFBF9]"
+                    className="p-6 sm:px-8 bg-surface-recessed"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#525A57] mb-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted mb-3">
                       <div className="flex items-center gap-2">
-                        <span className="font-medium text-[#1B4D3E]">
+                        <span className="font-medium text-accent">
                           {entry.kind === 'direction'
                             ? 'Mentor — Direction of Inquiry'
                             : 'Mentor — Reflection'}
@@ -283,7 +273,7 @@ export default function TrainingFloor({
                             setExpandedNotesId(isExpanded ? null : entry.id)
                           }
                           aria-expanded={isExpanded}
-                          className="inline-flex items-center gap-1 text-xs text-[#525A57] hover:text-[#171A19] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E] rounded-sm"
+                          className="inline-flex items-center gap-1 text-xs text-ink-muted hover:text-ink transition-colors rounded-sm"
                         >
                           <span>Calibration notes</span>
                           {isExpanded ? (
@@ -295,51 +285,50 @@ export default function TrainingFloor({
                       )}
                     </div>
 
-                    <p className="text-[15px] leading-[1.72] text-[#1D2220] max-w-prose">
+                    <p className="text-[15px] leading-[1.75] text-ink max-w-[65ch]">
                       {entry.text}
                     </p>
 
                     {entry.inquiry && (
-                      <div className="mt-4 pt-4 border-t border-[#E6EAE6]">
-                        <p className="font-serif text-[17px] italic leading-relaxed text-[#171A19] max-w-prose">
+                      <div className="mt-4 pt-4 border-t border-line-subtle">
+                        <p className="font-serif text-[17px] italic leading-relaxed text-ink max-w-[65ch]">
                           {entry.inquiry}
                         </p>
                       </div>
                     )}
 
-                    {/* Expandable Calibration Notes (quiet, candid rubric transparency) */}
                     {isExpanded && entry.scores && entry.criterionNotes && (
-                      <dl className="mt-5 pt-4 border-t border-[#E6EAE6] grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                      <dl className="mt-5 pt-4 border-t border-line-subtle grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                         <div>
-                          <dt className="flex items-center justify-between text-[#525A57]">
+                          <dt className="flex items-center justify-between text-ink-muted">
                             <span>Groundedness</span>
-                            <span className="font-mono tabular-nums font-medium text-[#171A19]">
+                            <span className="font-mono tabular-nums font-medium text-ink">
                               {entry.scores.groundedness.toFixed(1)} / 5
                             </span>
                           </dt>
-                          <dd className="mt-1 text-[#373E3B] leading-relaxed">
+                          <dd className="mt-1 text-ink-secondary leading-relaxed">
                             {entry.criterionNotes.groundedness}
                           </dd>
                         </div>
                         <div>
-                          <dt className="flex items-center justify-between text-[#525A57]">
+                          <dt className="flex items-center justify-between text-ink-muted">
                             <span>Depth</span>
-                            <span className="font-mono tabular-nums font-medium text-[#171A19]">
+                            <span className="font-mono tabular-nums font-medium text-ink">
                               {entry.scores.depth.toFixed(1)} / 5
                             </span>
                           </dt>
-                          <dd className="mt-1 text-[#373E3B] leading-relaxed">
+                          <dd className="mt-1 text-ink-secondary leading-relaxed">
                             {entry.criterionNotes.depth}
                           </dd>
                         </div>
                         <div>
-                          <dt className="flex items-center justify-between text-[#525A57]">
+                          <dt className="flex items-center justify-between text-ink-muted">
                             <span>Alignment</span>
-                            <span className="font-mono tabular-nums font-medium text-[#171A19]">
+                            <span className="font-mono tabular-nums font-medium text-ink">
                               {entry.scores.alignment.toFixed(1)} / 5
                             </span>
                           </dt>
-                          <dd className="mt-1 text-[#373E3B] leading-relaxed">
+                          <dd className="mt-1 text-ink-secondary leading-relaxed">
                             {entry.criterionNotes.alignment}
                           </dd>
                         </div>
@@ -349,10 +338,9 @@ export default function TrainingFloor({
                 );
               })}
 
-              {/* Choice Bar once the user has identified a genuine positive angle */}
               {canAdvance && !isEvaluating && !isGeneratingScenario && (
-                <div className="p-6 sm:px-8 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <p className="text-sm text-[#4A524F]">
+                <div className="p-6 sm:px-8 bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <p className="text-sm text-ink-secondary">
                     {userTurnsInStudy >= 2
                       ? 'You have refined this study. Record it and move to the next scene whenever you are ready.'
                       : 'Stay with this scene to test a deeper angle, or record your study and move on.'}
@@ -361,14 +349,14 @@ export default function TrainingFloor({
                     <button
                       type="button"
                       onClick={onRefineStudy}
-                      className="px-4 py-2 text-sm font-medium text-[#171A19] bg-white border border-[#C9D0CC] hover:border-[#171A19] rounded-md transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
+                      className="px-4 py-2 text-sm font-medium text-ink bg-surface border border-line-strong hover:border-ink rounded-full transition-colors whitespace-nowrap shrink-0"
                     >
                       Refine This Study
                     </button>
                     <button
                       type="button"
                       onClick={onNextScenario}
-                      className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#1B4D3E] hover:bg-[#143B2F] rounded-md transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E] focus-visible:ring-offset-2"
+                      className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-accent-fg bg-accent-solid hover:bg-accent-solid-hover rounded-full transition-colors whitespace-nowrap shrink-0"
                     >
                       <span>Next Scenario</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -379,13 +367,13 @@ export default function TrainingFloor({
             </section>
           )}
 
-          {/* Error Notice (propagates real API failures cleanly) */}
+          {/* Error Notice */}
           {apiError && (
             <div
               role="alert"
-              className="bg-white border border-[#B95B49]/50 rounded-md p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              className="bg-danger-soft border border-danger-border rounded-xl p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
-              <div className="text-sm text-[#6E2C20]">
+              <div className="text-sm text-danger">
                 <span className="font-medium">Service notice: </span>
                 {apiError}
               </div>
@@ -393,7 +381,7 @@ export default function TrainingFloor({
                 <button
                   type="button"
                   onClick={onRetryLastAction}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#6E2C20] border border-[#B95B49]/50 hover:bg-[#B95B49]/5 rounded-md transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-danger border border-danger-border hover:bg-surface/60 rounded-full transition-colors whitespace-nowrap shrink-0"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Try Again</span>
@@ -408,20 +396,25 @@ export default function TrainingFloor({
               e.preventDefault();
               onSubmitObservation();
             }}
-            className="bg-white border border-[#DCE0DC] rounded-md p-6 sm:p-8"
+            className="bg-surface border border-line rounded-xl p-6 sm:p-8"
           >
             <div className="flex items-baseline justify-between gap-4 mb-2.5">
               <label
                 htmlFor="observation-input"
-                className="text-sm font-medium text-[#171A19]"
+                className="text-sm font-medium text-ink"
               >
                 {userTurnsInStudy > 0
                   ? 'Refine or extend your observation'
                   : 'Your observation'}
               </label>
-              <span className="font-mono tabular-nums text-xs text-[#525A57]">
-                {wordCount} {wordCount === 1 ? 'word' : 'words'}
-              </span>
+              <div className="flex items-center gap-3 text-xs text-ink-muted">
+                <span className="hidden sm:inline font-mono text-[11px] text-ink-subtle">
+                  ⌘↵ / Ctrl+Enter
+                </span>
+                <span className="font-mono tabular-nums">
+                  {wordCount} {wordCount === 1 ? 'word' : 'words'}
+                </span>
+              </div>
             </div>
 
             <textarea
@@ -430,6 +423,7 @@ export default function TrainingFloor({
               rows={4}
               value={draft}
               onChange={(e) => onDraftChange(e.target.value)}
+              onKeyDown={handleComposerKeyDown}
               disabled={isEvaluating || isGeneratingScenario}
               placeholder={
                 userTurnsInStudy > 0
@@ -438,14 +432,14 @@ export default function TrainingFloor({
               }
               aria-invalid={Boolean(validationError)}
               aria-describedby={validationError ? 'observation-error' : undefined}
-              className="w-full rounded-md border border-[#CFD5D1] bg-[#FAFBF9] px-4 py-3 text-[15px] leading-relaxed text-[#171A19] placeholder:text-[#76807C] focus:bg-white focus:border-[#1B4D3E] focus:outline-none focus:ring-2 focus:ring-[#1B4D3E]/20 disabled:opacity-60 transition-colors resize-y"
+              className="w-full rounded-lg border border-line bg-surface-recessed px-4 py-3 text-[15px] leading-relaxed text-ink placeholder:text-ink-subtle focus:bg-surface focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:opacity-60 transition-colors resize-y"
             />
 
             {validationError && (
               <p
                 id="observation-error"
                 role="alert"
-                className="mt-2 text-xs font-medium text-[#8C3626]"
+                className="mt-2 text-xs font-medium text-danger"
               >
                 {validationError}
               </p>
@@ -456,16 +450,16 @@ export default function TrainingFloor({
                 type="button"
                 onClick={onRequestDirection}
                 disabled={isEvaluating || isGeneratingScenario}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium text-[#373E3B] bg-transparent border border-[#D4DAD6] hover:border-[#8A9490] hover:text-[#171A19] disabled:opacity-50 rounded-md transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E]"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium text-ink-secondary bg-transparent border border-line hover:border-line-strong hover:text-ink disabled:opacity-50 rounded-full transition-colors whitespace-nowrap shrink-0"
               >
-                <Compass className="w-4 h-4 text-[#525A57]" aria-hidden="true" />
+                <Compass className="w-4 h-4 text-ink-muted" aria-hidden="true" />
                 <span>Request a Direction</span>
               </button>
 
               <button
                 type="submit"
                 disabled={isEvaluating || isGeneratingScenario}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-[#1B4D3E] hover:bg-[#143B2F] disabled:opacity-60 rounded-md transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E] focus-visible:ring-offset-2"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium text-accent-fg bg-accent-solid hover:bg-accent-solid-hover disabled:opacity-60 rounded-full transition-colors whitespace-nowrap shrink-0"
               >
                 {isEvaluating ? (
                   <>
@@ -487,70 +481,67 @@ export default function TrainingFloor({
           </form>
         </div>
 
-        {/* Right Companion Rail */}
+        {/* Companion Rail */}
         <aside
           aria-label="Practice standing and balance"
           className="lg:col-span-4 space-y-5 lg:sticky lg:top-20"
         >
-          <div className="bg-white border border-[#DCE0DC] rounded-md divide-y divide-[#EBEEEC]">
-            {/* Standing & Adaptive Load */}
+          <div className="bg-surface border border-line rounded-xl divide-y divide-line-subtle">
             <div className="p-5">
               <div className="flex items-baseline justify-between gap-3">
-                <h3 className="font-serif text-lg font-medium text-[#171A19]">
+                <h2 className="font-serif text-lg font-medium text-ink">
                   {degreeProgress.current.title}
-                </h3>
-                <span className="font-mono tabular-nums text-xs text-[#525A57]">
+                </h2>
+                <span className="font-mono tabular-nums text-xs text-ink-muted">
                   Degree {degreeProgress.current.rank} of 5
                 </span>
               </div>
-              <p className="mt-1 text-xs text-[#525A57]">
+              <p className="mt-1 text-xs text-ink-muted leading-relaxed">
                 {degreeProgress.current.description}
               </p>
 
-              {/* Quiet hairline progress track toward next degree */}
               <div className="mt-3.5">
-                <div className="h-1 w-full bg-[#EBEEEC] rounded-full overflow-hidden">
+                <div className="h-1 w-full bg-surface-subtle rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-[#1B4D3E] transition-all duration-300"
+                    className="h-full bg-accent transition-all duration-300"
                     style={{
                       width: `${Math.max(4, Math.round(degreeProgress.progressRatio * 100))}%`,
                     }}
                   />
                 </div>
-                <p className="mt-1.5 text-[11px] text-[#525A57] leading-relaxed">
+                <p className="mt-1.5 text-[11px] text-ink-muted leading-relaxed">
                   {degreeProgress.requirementsSummary}
                 </p>
               </div>
 
-              <dl className="mt-4 pt-3.5 border-t border-[#EBEEEC] grid grid-cols-3 gap-2">
+              <dl className="mt-4 pt-3.5 border-t border-line-subtle grid grid-cols-3 gap-2">
                 <div>
-                  <dt className="text-[11px] text-[#525A57]">Studies</dt>
-                  <dd className="font-mono tabular-nums text-base font-medium text-[#171A19] mt-0.5">
+                  <dt className="text-[11px] text-ink-muted">Studies</dt>
+                  <dd className="font-mono tabular-nums text-base font-medium text-ink mt-0.5">
                     {studiesCompleted}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-[#525A57]">Refined</dt>
-                  <dd className="font-mono tabular-nums text-base font-medium text-[#8C6229] mt-0.5">
+                  <dt className="text-[11px] text-ink-muted">Refined</dt>
+                  <dd className="font-mono tabular-nums text-base font-medium text-ochre mt-0.5">
                     {refinedCount}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[11px] text-[#525A57]">Load</dt>
-                  <dd className="font-mono tabular-nums text-base font-medium text-[#171A19] mt-0.5">
+                  <dt className="text-[11px] text-ink-muted">Load</dt>
+                  <dd className="font-mono tabular-nums text-base font-medium text-ink mt-0.5">
                     Tier {activeTierInfo.numeral}
                   </dd>
                 </div>
               </dl>
             </div>
 
-            {/* Live Perception Triad */}
             <div className="p-5">
               <div className="flex items-baseline justify-between mb-2">
-                <h3 className="text-xs font-semibold text-[#373E3B] tracking-wide">
+                <h2 className="text-xs font-semibold text-ink-secondary tracking-wide">
                   Perception Triad
-                </h3>
-                <span className="text-[11px] text-[#525A57]">
+                </h2>
+                <span className="text-[11px] text-ink-muted">
                   {studiesCompleted > 0
                     ? 'Rolling balance'
                     : latestEvaluatedMentor
@@ -561,16 +552,15 @@ export default function TrainingFloor({
               <TriadDiagram scores={displayedTriad} compact />
             </div>
 
-            {/* Compact Range Matrix */}
             <div className="p-5">
               <div className="flex items-baseline justify-between mb-3">
-                <h3 className="text-xs font-semibold text-[#373E3B] tracking-wide">
+                <h2 className="text-xs font-semibold text-ink-secondary tracking-wide">
                   Range Matrix
-                </h3>
+                </h2>
                 <button
                   type="button"
                   onClick={onOpenRange}
-                  className="text-xs text-[#1B4D3E] hover:text-[#113328] underline underline-offset-4 decoration-[#1B4D3E]/40 transition-colors"
+                  className="text-xs text-accent hover:text-accent-hover underline underline-offset-4 decoration-accent-border transition-colors"
                 >
                   Inspect full map
                 </button>
@@ -584,11 +574,13 @@ export default function TrainingFloor({
             </div>
           </div>
 
-          <EditorialPlate
-            plate="still-tea"
-            caption="Plate I — Stillness beside weight."
-            priority
-          />
+          <div className="hidden lg:block">
+            <EditorialPlate
+              plate="still-tea"
+              caption="Plate I — Stillness beside weight."
+              priority
+            />
+          </div>
         </aside>
       </div>
     </div>

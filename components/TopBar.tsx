@@ -1,14 +1,19 @@
 'use client';
 
 import React from 'react';
+import { Moon, Sun } from 'lucide-react';
 import { ActiveTab } from '@/lib/types';
+
+export type StudioTheme = 'light' | 'dark';
 
 interface TopBarProps {
   activeTab: ActiveTab;
   onSelectTab: (tab: ActiveTab) => void;
   onPrimaryAction: () => void;
-  primaryLabel: string;
+  primaryLabel: string | null;
   primaryDisabled?: boolean;
+  theme: StudioTheme;
+  onToggleTheme: () => void;
 }
 
 const NAV_ITEMS: { id: ActiveTab; label: string }[] = [
@@ -24,23 +29,26 @@ export default function TopBar({
   onPrimaryAction,
   primaryLabel,
   primaryDisabled = false,
+  theme,
+  onToggleTheme,
 }: TopBarProps) {
+  const nextThemeLabel =
+    theme === 'dark' ? 'Switch to Daylight theme' : 'Switch to Evening theme';
+
   return (
-    <header className="sticky top-0 z-30 bg-[#F7F8F7]/95 backdrop-blur-sm border-b border-[#DCE0DC]">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-8">
-        {/* Zone 1: Single text element wordmark */}
+    <header className="sticky top-0 z-30 bg-canvas/95 backdrop-blur-sm border-b border-line">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-6">
         <button
           type="button"
           onClick={() => onSelectTab('floor')}
-          className="font-serif text-xl font-medium tracking-tight text-[#171A19] hover:text-[#1B4D3E] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E] rounded-sm"
+          className="font-serif text-xl font-medium tracking-tight text-ink hover:text-accent transition-colors whitespace-nowrap shrink-0 rounded-sm"
         >
           Mizan
         </button>
 
-        {/* Zone 2: 4 clean single-line text navigation links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-7"
+          className="hidden md:flex items-center gap-7 h-full"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
@@ -50,17 +58,15 @@ export default function TopBar({
                 type="button"
                 onClick={() => onSelectTab(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative py-1 text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E] rounded-sm ${
-                  isActive
-                    ? 'text-[#171A19]'
-                    : 'text-[#525A57] hover:text-[#171A19]'
+                className={`relative h-full inline-flex items-center text-sm font-medium transition-colors whitespace-nowrap shrink-0 rounded-sm ${
+                  isActive ? 'text-ink' : 'text-ink-muted hover:text-ink'
                 }`}
               >
                 {item.label}
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute left-0 right-0 -bottom-[17px] h-[1.5px] bg-[#1B4D3E]"
+                    className="absolute left-0 right-0 bottom-0 h-[2px] bg-accent"
                   />
                 )}
               </button>
@@ -68,23 +74,37 @@ export default function TopBar({
           })}
         </nav>
 
-        {/* Zone 3: 1 primary action */}
-        <div className="flex items-center shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
           <button
             type="button"
-            onClick={onPrimaryAction}
-            disabled={primaryDisabled}
-            className="px-4 py-2 text-xs sm:text-sm font-medium text-white bg-[#1B4D3E] hover:bg-[#143B2F] disabled:opacity-50 disabled:cursor-not-allowed rounded-md transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D3E] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7F8F7]"
+            onClick={onToggleTheme}
+            aria-label={nextThemeLabel}
+            title={nextThemeLabel}
+            className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-line text-ink-muted hover:text-ink hover:border-line-strong hover:bg-surface-recessed transition-colors shrink-0"
           >
-            {primaryLabel}
+            {theme === 'dark' ? (
+              <Sun className="w-4 h-4" aria-hidden="true" />
+            ) : (
+              <Moon className="w-4 h-4" aria-hidden="true" />
+            )}
           </button>
+
+          {primaryLabel && (
+            <button
+              type="button"
+              onClick={onPrimaryAction}
+              disabled={primaryDisabled}
+              className="px-4 py-2 text-xs sm:text-sm font-medium text-accent-fg bg-accent-solid hover:bg-accent-solid-hover disabled:opacity-50 disabled:cursor-not-allowed rounded-full transition-colors whitespace-nowrap shrink-0"
+            >
+              {primaryLabel}
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Mobile navigation strip (compact single-line, total sticky height stays < 12% of 844px) */}
       <nav
         aria-label="Mobile navigation"
-        className="flex md:hidden items-center justify-between px-4 border-t border-[#E6EAE6] bg-[#F7F8F7] overflow-x-auto"
+        className="flex md:hidden items-center justify-between px-4 border-t border-line-subtle bg-canvas overflow-x-auto"
       >
         {NAV_ITEMS.map((item) => {
           const isActive = activeTab === item.id;
@@ -94,10 +114,10 @@ export default function TopBar({
               type="button"
               onClick={() => onSelectTab(item.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`py-2.5 px-2 text-xs font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors ${
+              className={`min-h-[44px] px-2 text-xs font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors ${
                 isActive
-                  ? 'text-[#171A19] border-[#1B4D3E]'
-                  : 'text-[#525A57] border-transparent hover:text-[#171A19]'
+                  ? 'text-ink border-accent'
+                  : 'text-ink-muted border-transparent hover:text-ink'
               }`}
             >
               {item.label}

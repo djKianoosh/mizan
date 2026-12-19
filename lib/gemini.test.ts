@@ -22,8 +22,20 @@ test('isTransientHighDemandError detects 503 UNAVAILABLE spikes', () => {
   assert.equal(isTransientHighDemandError(new Error('429 RESOURCE_EXHAUSTED')), false);
 });
 
-test('extractApiErrorMessage classifies 429 with actionable Settings > Secrets guidance', () => {
+test('extractApiErrorMessage classifies 429 with GEMINI_API_KEY env guidance', () => {
   const res = extractApiErrorMessage(new Error('429 RESOURCE_EXHAUSTED'));
   assert.equal(res.status, 429);
-  assert.ok(res.message.includes('Settings > Secrets'));
+  assert.ok(res.message.includes('GEMINI_API_KEY'));
+  assert.equal(res.message.includes('Settings > Secrets'), false);
+});
+
+test('extractApiErrorMessage classifies missing GEMINI_API_KEY as 503 without leaking AI Studio phrasing', () => {
+  const res = extractApiErrorMessage(
+    new Error(
+      'GEMINI_API_KEY is not configured. Set the GEMINI_API_KEY environment variable to enable the mentor engine.'
+    )
+  );
+  assert.equal(res.status, 503);
+  assert.ok(res.message.includes('GEMINI_API_KEY'));
+  assert.equal(res.message.includes('Settings > Secrets'), false);
 });

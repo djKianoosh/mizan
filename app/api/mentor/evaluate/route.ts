@@ -52,13 +52,18 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const priorDialogue = Array.isArray(body.dialogue) ? body.dialogue : [];
+    const priorDialogue = Array.isArray(body.dialogue)
+      ? body.dialogue.slice(-20)
+      : [];
+    const clip = (val: unknown, max = 2500) =>
+      typeof val === 'string' ? val.slice(0, max) : '';
     const transcript = priorDialogue
       .map((entry) => {
         if (entry.role === 'user') {
-          return `LEARNER (${entry.kind}): ${entry.text}`;
+          return `LEARNER (${entry.kind}): ${clip(entry.text)}`;
         }
-        return `MENTOR: ${entry.text}${entry.inquiry ? ` ${entry.inquiry}` : ''}`;
+        const inquiry = entry.inquiry ? ` ${clip(entry.inquiry)}` : '';
+        return `MENTOR: ${clip(entry.text)}${inquiry}`;
       })
       .join('\n');
 
@@ -88,7 +93,18 @@ Evaluate silently against Groundedness (1-5), Depth (1-5), and Alignment (1-5).
       );
     }
 
-    const parsed = JSON.parse(rawText) as Partial<EvaluationPayload>;
+    let parsed: Partial<EvaluationPayload>;
+    try {
+      parsed = JSON.parse(rawText) as Partial<EvaluationPayload>;
+    } catch {
+      return NextResponse.json(
+        {
+          error:
+            'The mentor returned an unreadable response. Please try submitting again.',
+        },
+        { status: 502 }
+      );
+    }
     const classification: ReplyClassification = VALID_CLASSIFICATIONS.has(
       parsed.classification as ReplyClassification
     )

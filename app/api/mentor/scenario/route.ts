@@ -73,12 +73,28 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const parsed = JSON.parse(rawText) as {
+    let parsed: {
       title?: string;
       setting?: string;
       narrative?: string;
       invitation?: string;
     };
+    try {
+      parsed = JSON.parse(rawText) as {
+        title?: string;
+        setting?: string;
+        narrative?: string;
+        invitation?: string;
+      };
+    } catch {
+      return NextResponse.json(
+        {
+          error:
+            'The mentor returned an unreadable response. Please try submitting again.',
+        },
+        { status: 502 }
+      );
+    }
 
     if (!parsed.narrative?.trim() || !parsed.title?.trim()) {
       return NextResponse.json(

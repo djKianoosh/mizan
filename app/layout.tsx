@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Fraunces, Plus_Jakarta_Sans, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
 
@@ -23,10 +23,22 @@ const ibmPlexMono = IBM_Plex_Mono({
   weight: ['400', '500'],
 });
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#F6F7F4' },
+    { media: '(prefers-color-scheme: dark)', color: '#121614' },
+  ],
+};
+
 export const metadata: Metadata = {
   title: 'Mizan — Studio for Grounded Perception',
   description:
     'A contemplative training studio for perceiving grounded possibilities, latent openings, and steady value inside ambiguous situations.',
+  appleWebApp: {
+    capable: true,
+    title: 'Mizan',
+    statusBarStyle: 'default',
+  },
   openGraph: {
     title: 'Mizan — Studio for Grounded Perception',
     description:
@@ -41,15 +53,25 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('mizan.theme');var t=s==='dark'||s==='light'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();`;
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${fraunces.variable} ${plusJakarta.variable} ${ibmPlexMono.variable}`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body
         suppressHydrationWarning
-        className="min-h-screen bg-[#F7F8F7] text-[#171A19] font-sans antialiased selection:bg-[#1B4D3E]/15 selection:text-[#171A19]"
+        className="min-h-screen bg-canvas text-ink font-sans antialiased"
       >
         {children}
       </body>

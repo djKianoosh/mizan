@@ -1,5 +1,5 @@
 {
-  "name": "ai-studio-applet",
+  "name": "mizan",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -7,13 +7,13 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
     "clean": "next clean"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",
-    "@hookform/resolvers": "^5.9.2",
     "autoprefixer": "^10.7.1",
-    "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.577.0",
     "motion": "^12.43.0",
@@ -31,7 +31,6 @@
     "@types/react-dom": "^19",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.3",
-    "firebase-tools": "^15.40.0",
     "tailwindcss": "4.3.5",
     "tw-animate-css": "^1.5.0",
     "typescript": "5.9.3"
